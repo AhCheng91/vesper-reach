@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VESPER REACH — a survey of the Tessaly Deep</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style/hud.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" width="1280" height="720"></canvas>
+
+  <!-- wordmark -->
+  <div id="brand">
+    <div class="wordmark">VESPER REACH</div>
+    <div class="submark">TESSALY DEEP &middot; SURVEY 07</div>
+    <div class="rule"></div>
+  </div>
+
+  <!-- plotted course -->
+  <div id="mission">
+    <div class="label">TARGET</div>
+    <div id="mission-name" class="big">NO COURSE PLOTTED</div>
+    <div id="mission-range" class="sub"></div>
+  </div>
+
+  <!-- mission clock -->
+  <div id="clock">
+    <div id="clock-time">T+ 00:00:00</div>
+    <div id="clock-sub" class="sub">SECTOR CLEAR</div>
+  </div>
+
+  <!-- ship status -->
+  <div id="ship-panel" class="panel">
+    <span class="tick-br"></span>
+    <div class="panel-head">SHIP &middot; VESPER</div>
+    <div class="row"><span class="rlabel">FUEL</span><span class="track"><span id="bar-fuel" class="fill amber"></span></span><span id="val-fuel" class="rval">100/100</span></div>
+    <div class="row"><span class="rlabel">HULL</span><span class="track"><span id="bar-hull" class="fill red"></span></span><span id="val-hull" class="rval">100/100</span></div>
+    <div class="row"><span class="rlabel">HOLD</span><span class="track"><span id="bar-hold" class="fill crys"></span></span><span id="val-hold" class="rval">0/60</span></div>
+    <div class="credits"><span class="rlabel">CREDITS</span><span id="val-credits">0</span></div>
+    <div class="row shards"><span class="rlabel">SHARDS</span><span id="shard-pips" class="pips"></span></div>
+    <div class="row"><span class="rlabel">SCAN</span><span class="track"><span id="bar-scan" class="fill cyan"></span></span><span id="val-scan" class="rval">READY</span></div>
+  </div>
+
+  <!-- discovery log -->
+  <div id="log-panel" class="panel">
+    <span class="tick-br"></span>
+    <div class="panel-head">DISCOVERY LOG <span id="log-count" class="count">00 ENTRIES</span></div>
+    <div id="log-list"></div>
+    <div id="latest-find"><div class="label">LATEST FIND</div><div id="latest-find-text" class="find">&mdash;</div></div>
+  </div>
+
+  <!-- controls and site chips -->
+  <div id="hintbar">
+    <span class="keys">W/S THRUST &middot; A/D TURN &middot; SPACE SCAN &middot; E LAND &middot; 1-9 TARGET &middot; TAB CHART</span>
+    <span id="site-chips"></span>
+  </div>
+
+  <!-- discovery banner -->
+  <div id="toast"></div>
+
+  <!-- sector chart (TAB) -->
+  <div id="chart" class="hidden">
+    <div class="panel chart-panel">
+      <span class="tick-br"></span>
+      <div class="panel-head">SECTOR CHART &middot; TESSALY DEEP</div>
+      <canvas id="chart-view" width="1150" height="520"></canvas>
+    </div>
+  </div>
+
+  <!-- title -->
+  <div id="title">
+    <div class="title-word">VESPER REACH</div>
+    <div class="title-sub">a survey of the Tessaly Deep</div>
+    <div class="title-rule"></div>
+    <div class="title-press">PRESS ENTER TO LAUNCH</div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

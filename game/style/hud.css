@@ -1,0 +1,289 @@
+/* VESPER REACH — the interface. Palette and type scale per the design spec. */
+:root {
+  --space: #05070f;
+  --nebula-violet: #2a1b4d;
+  --nebula-teal: #0d3b45;
+  --starlight: #dfe9ff;
+  --ochre: #c8843c;
+  --rim: #5ff0ff;
+  --ice: #9fd8ff;
+  --crystal: #58ffd0;
+  --amber: #ffb347;
+  --alert: #ff6b6b;
+  --panel: #0a1220cc;
+  --edge: #2b4a66;
+  --ink: #e8f2ff;
+  --muted: #7f93ad;
+  --mono: "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; background: #02040a; overflow: hidden; }
+body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  transform-origin: center center;
+  background: var(--space);
+  box-shadow: 0 0 90px rgba(5, 7, 15, 0.9);
+}
+#view { position: absolute; inset: 0; width: 1280px; height: 720px; display: block; }
+
+/* On the title card the survey panels are hidden: only the world shows. */
+#stage.title-mode #brand,
+#stage.title-mode #mission,
+#stage.title-mode #clock,
+#stage.title-mode #ship-panel,
+#stage.title-mode #log-panel,
+#stage.title-mode #hintbar { display: none; }
+
+/* ---- panels: translucent dark, 1px edge, 10px radius, top highlight, corner tick ---- */
+.panel {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(223, 233, 255, 0.12);
+  padding: 12px 14px;
+}
+/* A near-opaque backing under the translucent panel: the canvas behind it
+   must not leak through, or the panel changes with what is behind it. */
+.panel::after {
+  content: ""; position: absolute; inset: 0;
+  border-radius: 10px;
+  background: #060b16;
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+/* the corner ticks, drawn over the backing */
+.panel::before {
+  content: ""; position: absolute; top: -1px; left: -1px;
+  width: 13px; height: 13px;
+  border-top: 2px solid var(--rim); border-left: 2px solid var(--rim);
+  border-top-left-radius: 10px; opacity: 0.9;
+  pointer-events: none;
+}
+.panel .tick-br {
+  position: absolute; bottom: -1px; right: -1px;
+  width: 13px; height: 13px;
+  border-bottom: 2px solid var(--rim); border-right: 2px solid var(--rim);
+  border-bottom-right-radius: 10px; opacity: 0.55;
+  pointer-events: none;
+}
+.panel-head {
+  font-size: 13px; letter-spacing: 3px; color: var(--starlight);
+  font-weight: 600; margin-bottom: 10px;
+}
+.label { font-size: 12px; letter-spacing: 2px; color: var(--muted); }
+
+/* ---- brand ---- */
+#brand { position: absolute; left: 24px; top: 20px; z-index: 5; }
+#brand::before {
+  content: ""; position: absolute; left: -34px; right: -34px; top: -16px; bottom: -18px;
+  background: radial-gradient(ellipse at 35% 50%, rgba(5, 7, 15, 0.8) 0%, rgba(5, 7, 15, 0.5) 45%, rgba(5, 7, 15, 0) 75%);
+  pointer-events: none; z-index: -1;
+}
+#brand .wordmark {
+  font-size: 18px; letter-spacing: 6px; color: var(--starlight); font-weight: 700;
+  text-shadow: 0 2px 8px rgba(5, 7, 15, 0.9);
+}
+#brand .submark {
+  font-size: 11px; letter-spacing: 2px; color: var(--muted); margin-top: 4px;
+  text-shadow: 0 2px 8px rgba(5, 7, 15, 0.9);
+}
+#brand .rule {
+  width: 186px; height: 1px; margin-top: 8px;
+  background: linear-gradient(90deg, var(--rim), rgba(95, 240, 255, 0));
+}
+
+/* ---- mission ---- */
+#mission { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); text-align: left; z-index: 5; }
+/* a scrim so the course line stays readable over a bright planet */
+#mission::before {
+  content: ""; position: absolute; left: -40px; right: -40px; top: -14px; bottom: -16px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(5, 7, 15, 0.85) 0%, rgba(5, 7, 15, 0.55) 45%, rgba(5, 7, 15, 0) 75%);
+  pointer-events: none; z-index: -1;
+}
+#mission .big {
+  font-size: 20px; font-weight: 700; color: var(--ink);
+  letter-spacing: 1.5px; margin-top: 3px;
+  text-shadow: 0 2px 10px rgba(5, 7, 15, 0.9);
+}
+#mission .sub {
+  font-size: 13px; color: var(--muted); letter-spacing: 1.5px; margin-top: 3px;
+  text-shadow: 0 2px 8px rgba(5, 7, 15, 0.9);
+}
+
+/* ---- clock ---- */
+#clock { position: absolute; right: 24px; top: 18px; text-align: right; z-index: 5; }
+#clock::before {
+  content: ""; position: absolute; left: -36px; right: -36px; top: -14px; bottom: -16px;
+  background: radial-gradient(ellipse at 55% 50%, rgba(5, 7, 15, 0.8) 0%, rgba(5, 7, 15, 0.5) 45%, rgba(5, 7, 15, 0) 75%);
+  pointer-events: none; z-index: -1;
+}
+#clock-time {
+  font-family: var(--mono); font-size: 18px; color: var(--starlight); letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(5, 7, 15, 0.9);
+}
+#clock .sub {
+  font-size: 12px; color: var(--muted); letter-spacing: 1.5px; margin-top: 4px;
+  text-shadow: 0 2px 8px rgba(5, 7, 15, 0.9);
+}
+
+/* ---- ship panel ---- */
+#ship-panel { left: 24px; top: 96px; width: 268px; }
+.row { display: flex; align-items: center; margin: 9px 0; }
+.rlabel { font-size: 13px; letter-spacing: 2px; color: var(--muted); width: 58px; flex: none; }
+.track {
+  position: relative; width: 132px; height: 8px; background: #0d1826;
+  border: 1px solid var(--edge); border-radius: 4px; overflow: hidden;
+}
+.fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+  border-radius: 3px; transition: width 0.12s linear;
+}
+.fill.amber { background: linear-gradient(90deg, #7a5320, var(--amber)); }
+.fill.red { background: linear-gradient(90deg, #6b2f3a, var(--alert)); }
+.fill.crys { background: linear-gradient(90deg, #1d6b58, var(--crystal)); }
+.fill.cyan { background: linear-gradient(90deg, #1a5f70, var(--rim)); }
+.rval {
+  flex: 1; text-align: right; font-family: var(--mono);
+  font-size: 13px; color: var(--ink);
+}
+.credits { display: flex; align-items: baseline; justify-content: space-between; margin: 13px 0 5px; }
+.credits #val-credits {
+  font-size: 34px; font-weight: 700; color: var(--amber);
+  font-family: var(--mono); letter-spacing: 1px;
+}
+.pips { display: flex; gap: 9px; margin-left: 4px; }
+.pip {
+  width: 13px; height: 13px; transform: rotate(45deg);
+  border: 1px solid var(--edge); background: #0d1826;
+}
+.pip.full {
+  background: var(--crystal); border-color: var(--crystal);
+  box-shadow: 0 0 9px rgba(88, 255, 208, 0.8);
+}
+/* a shard known to be here but not yet recovered */
+.pip.near {
+  border-color: var(--crystal);
+  box-shadow: inset 0 0 6px rgba(88, 255, 208, 0.6);
+}
+
+/* ---- log panel ---- */
+#log-panel {
+  left: 964px; top: 96px; width: 292px; height: 430px;
+  display: flex; flex-direction: column;
+}
+#log-panel .count { float: right; color: var(--muted); font-size: 12px; letter-spacing: 1px; }
+#log-list {
+  flex: 1; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.log-entry {
+  flex: none; border-left: 2px solid var(--edge);
+  padding: 1px 0 1px 9px;
+}
+.log-entry.newest {
+  border-left-color: var(--rim);
+  box-shadow: -6px 0 12px -4px rgba(95, 240, 255, 0.55);
+}
+.log-entry.newest .lt { color: var(--starlight); }
+.log-entry .lt { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.log-entry .tag {
+  font-size: 11px; letter-spacing: 1.5px; font-weight: 700; margin-left: 7px;
+}
+.tag.SCAN { color: var(--rim); }
+.tag.LANDING { color: var(--ochre); }
+.tag.SIGNAL { color: var(--crystal); }
+.tag.TRADE { color: var(--amber); }
+.tag.GATE { color: var(--starlight); }
+.tag.ALERT { color: var(--alert); }
+.tag.SAMPLE { color: var(--crystal); }
+.tag.STORM { color: var(--alert); }
+.log-entry .txt { font-size: 15px; color: var(--ink); line-height: 1.28; margin-top: 2px; }
+#latest-find {
+  border-top: 1px solid var(--edge); padding-top: 9px; margin-top: 9px; flex: none;
+}
+#latest-find .find {
+  font-size: 15px; color: var(--crystal); margin-top: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---- hint bar ---- */
+#hintbar { position: absolute; left: 24px; right: 24px; top: 670px; z-index: 5; }
+/* a scrim so a route drawn under the bar never muddles the words */
+#hintbar::before {
+  content: ""; position: absolute; left: -24px; right: -24px; top: -10px; bottom: -8px;
+  background: linear-gradient(180deg, rgba(5, 7, 15, 0), rgba(5, 7, 15, 0.72) 40%);
+  pointer-events: none; z-index: -1;
+}
+#hintbar .keys {
+  display: block; font-size: 12px; line-height: 14px;
+  letter-spacing: 2px; color: var(--muted);
+}
+#site-chips {
+  display: flex; justify-content: flex-end; gap: 4px;
+  margin-top: 8px; height: 18px;
+}
+.chip {
+  display: inline-block; white-space: nowrap;
+  font-size: 11px; letter-spacing: 1px; color: var(--muted);
+  border: 1px solid var(--edge); border-radius: 5px;
+  padding: 2px 6px; background: var(--panel);
+}
+.chip.on {
+  color: var(--space); background: var(--rim);
+  border-color: var(--rim); font-weight: 700;
+}
+
+/* ---- toast ---- */
+#toast {
+  position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 26px);
+  background: var(--panel); border: 1px solid var(--rim); border-radius: 10px;
+  box-shadow: 0 0 26px rgba(95, 240, 255, 0.28);
+  color: var(--starlight); font-size: 15px; letter-spacing: 2px;
+  padding: 10px 26px; opacity: 0;
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 6; pointer-events: none; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* a held shot frame shows its banner already slid in */
+#stage.shot-mode #toast { transition: none; }
+
+/* ---- sector chart ---- */
+#chart {
+  position: absolute; inset: 0; background: rgba(5, 7, 15, 0.74);
+  z-index: 8; display: flex; align-items: center; justify-content: center;
+}
+#chart.hidden { display: none; }
+.chart-panel {
+  position: relative; width: 1180px; height: 580px;
+  background: #0a1220f2;
+  box-shadow: 0 0 60px rgba(5, 7, 15, 0.9);
+}
+#chart-view { display: block; margin: 0 auto; }
+
+/* ---- title ---- */
+#title {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 55%, rgba(5, 7, 15, 0.18), rgba(5, 7, 15, 0.72));
+}
+#title.hidden { display: none; }
+.title-word {
+  font-size: 44px; letter-spacing: 14px; color: var(--starlight);
+  font-weight: 700; padding-left: 14px;
+  text-shadow: 0 0 26px rgba(95, 240, 255, 0.5);
+}
+.title-sub { font-size: 15px; letter-spacing: 4px; color: var(--muted); margin-top: 12px; }
+.title-rule {
+  width: 320px; height: 1px; margin-top: 22px;
+  background: linear-gradient(90deg, rgba(95, 240, 255, 0), var(--rim), rgba(95, 240, 255, 0));
+}
+.title-press {
+  font-size: 14px; letter-spacing: 3px; color: var(--amber); margin-top: 40px;
+  animation: pulse 1.7s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
