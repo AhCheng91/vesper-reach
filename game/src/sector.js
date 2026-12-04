@@ -60,7 +60,7 @@ export const SITES = [
   },
   {
     id: 'gate', name: 'The Gate', code: 'GATE', kind: 'gate',
-    x: 1900, y: 1400, r: 96, colour: '#dfe9ff',
+    x: 1900, y: 1400, r: 96, labelR: 208, colour: '#dfe9ff',
     holds: 'THE ENDING', ore: 0, shards: 0, hazard: null,
     lore: 'A colossal broken ring. Four shards will make it remember.',
     links: ['marrow', 'solace'],

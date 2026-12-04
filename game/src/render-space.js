@@ -219,11 +219,12 @@ function drawSiteLabel(ctx, site, x, y, state) {
   // an unknown site shows only as a blank patch of space: no name, no holding
   if (!known) return;
   const height = 36;
+  const lr = site.labelR ?? site.r;
   const spots = [
-    [x - site.r * 0.8, y + site.r + 15],
-    [x - site.r * 0.8, y - site.r - 15 - height],
-    [x + site.r + 14, y - 10],
-    [x - site.r - 14 - LABEL_W, y - 10],
+    [x - lr * 0.8, y + lr + 15],
+    [x - lr * 0.8, y - lr - 15 - height],
+    [x + lr + 14, y - 10],
+    [x - lr - 14 - LABEL_W, y - 10],
   ];
   let at = null;
   for (const spot of spots) {

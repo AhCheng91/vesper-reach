@@ -132,6 +132,9 @@ export function drawShip(ctx, ship, cam, time) {
   ctx.translate(x, y);
   ctx.rotate(ship.heading);
 
+  const k = ship.drawScale ?? 1;
+  ctx.scale(k, k);
+
   drawPlume(ctx, ship, time);
 
   // the hull: a pale delta, 46 px long

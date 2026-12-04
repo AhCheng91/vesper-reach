@@ -53,7 +53,7 @@ function cover(ctx, t) {
   const vesta = siteById('vesta');
 
   // The Vesper flies in the open, low and to the left of the giant.
-  ship.x = kepler.x - 560;
+  ship.x = kepler.x - 480;
   ship.y = kepler.y + 300;
   ship.vx = 0;
   ship.vy = 0;
@@ -63,6 +63,7 @@ function cover(ctx, t) {
   ship.hold = 34;
   ship.credits = 1250;
   ship.shards = 2;
+  ship.drawScale = 1.35;
 
   plotCourse(ship, vesta);
 
@@ -90,7 +91,7 @@ function cover(ctx, t) {
   logAt(ctx, s.time - 37, 'SIGNAL', 'Vesper adrift in the Tessaly Deep. Four shards answer the Gate.');
   logAt(ctx, s.time - 21, 'SCAN', 'Kepler-9b: ore veins, shard signature. A ringed ochre giant whose shepherd moons grind whole mountains to dust.');
   logAt(ctx, s.time - 6, 'SCAN', 'Vesta Relay: derelict cache. A relay station silent since the first survey; its vault was never opened.');
-  s.latestFind = { item: 'Kepler-9b shard', value: 'SIGNATURE' };
+  s.latestFind = { item: 'Kepler-9b shard', value: '+450 CR' };
 }
 
 // 2 — scan: the wavefront passing two sites, both flaring, the scan toast up.
