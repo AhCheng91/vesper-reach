@@ -13,7 +13,7 @@ import { drawWaystation, drawDerelict } from './render-stations.js';
 export function makeSpaceBackdrop(rng) {
   const layers = [];
   // ~420 stars in three parallax layers.
-  const counts = [220, 130, 75];
+  const counts = [240, 150, 95];
   for (let l = 0; l < 3; l += 1) {
     const stars = [];
     for (let i = 0; i < counts[l]; i += 1) {
@@ -30,13 +30,13 @@ export function makeSpaceBackdrop(rng) {
 
   const nebula = [];
   const cols = [PAL.nebulaViolet, PAL.nebulaTeal, PAL.nebulaViolet, PAL.nebulaTeal];
-  for (let i = 0; i < 7; i += 1) {
+  for (let i = 0; i < 9; i += 1) {
     nebula.push({
       x: rng() * WORLD.W * 1.3,
       y: rng() * WORLD.H * 1.3,
       r: 380 + rng() * 440,
       c: cols[i % cols.length],
-      a: 0.16 + rng() * 0.14,
+      a: 0.20 + rng() * 0.18,
     });
   }
 
@@ -179,7 +179,7 @@ function drawSite(ctx, site, x, y, time, state, cam) {
   if (site.kind === 'gate') {
     drawGateStructure(ctx, x, y, time);
     if (state.ship.shards >= 4) {
-      drawShardBeams(ctx, state.ship.x - cam.x, state.ship.y - cam.y, x, y);
+      drawShardBeams(ctx, state.ship.x - cam.x, state.ship.y - cam.y, x, y, time);
     }
   } else if (site.kind === 'trade') {
     drawWaystation(ctx, site, x, y, lit);
@@ -234,6 +234,17 @@ function drawSiteLabel(ctx, site, x, y, state) {
     }
   }
   if (!at) return;
+
+  ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
+  const nameW = ctx.measureText(site.name.toUpperCase()).width;
+  ctx.font = '13px "Segoe UI", Arial, sans-serif';
+  const holdsW = ctx.measureText(site.holds).width;
+  // a plate so the name never reads over a ring or a planet limb
+  const plateW = Math.max(nameW, holdsW) + 14;
+  ctx.fillStyle = 'rgba(5, 7, 15, 0.62)';
+  ctx.beginPath();
+  ctx.roundRect(at[0] - 7, at[1] - 4, plateW, height, 5);
+  ctx.fill();
 
   ctx.font = '600 13px "Segoe UI", Arial, sans-serif';
   ctx.fillStyle = PAL.ink;

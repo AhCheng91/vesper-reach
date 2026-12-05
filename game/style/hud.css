@@ -98,12 +98,14 @@ body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(
 }
 
 /* ---- mission ---- */
-#mission { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); text-align: left; z-index: 5; }
-/* a scrim so the course line stays readable over a bright planet */
-#mission::before {
-  content: ""; position: absolute; left: -40px; right: -40px; top: -14px; bottom: -16px;
-  background: radial-gradient(ellipse at 50% 50%, rgba(5, 7, 15, 0.85) 0%, rgba(5, 7, 15, 0.55) 45%, rgba(5, 7, 15, 0) 75%);
-  pointer-events: none; z-index: -1;
+#mission {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  text-align: left; z-index: 5;
+  padding: 11px 22px 12px;
+  background: rgba(6, 10, 20, 0.66);
+  border: 1px solid rgba(43, 74, 102, 0.5);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(5, 7, 15, 0.55);
 }
 #mission .big {
   font-size: 20px; font-weight: 700; color: var(--ink);
@@ -156,11 +158,13 @@ body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(
   font-size: 34px; font-weight: 700; color: var(--amber);
   font-family: var(--mono); letter-spacing: 1px;
 }
-.pips { display: flex; gap: 9px; margin-left: 4px; }
+.pips { display: flex; gap: 9px; margin-left: 10px; }
 .pip {
   width: 13px; height: 13px; transform: rotate(45deg);
   border: 1px solid var(--edge); background: #0d1826;
 }
+/* the shard word must never touch the first diamond */
+#ship-panel .row.shards .rlabel { width: 66px; letter-spacing: 1.2px; font-size: 12.5px; }
 .pip.full {
   background: var(--crystal); border-color: var(--crystal);
   box-shadow: 0 0 9px rgba(88, 255, 208, 0.8);
@@ -240,11 +244,11 @@ body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(
 
 /* ---- toast ---- */
 #toast {
-  position: absolute; left: 50%; bottom: 96px; transform: translate(-50%, 26px);
+  position: absolute; left: 61%; bottom: 262px; transform: translate(-50%, 26px);
   background: var(--panel); border: 1px solid var(--rim); border-radius: 10px;
   box-shadow: 0 0 26px rgba(95, 240, 255, 0.28);
-  color: var(--starlight); font-size: 15px; letter-spacing: 2px;
-  padding: 10px 26px; opacity: 0;
+  color: var(--starlight); font-size: 14px; letter-spacing: 2px;
+  padding: 9px 20px; opacity: 0;
   transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
   z-index: 6; pointer-events: none; white-space: nowrap;
 }

@@ -20,6 +20,7 @@ export function drawSurface(ctx, exp, time) {
   if (exp.beacon && !exp.beacon.taken) drawBeacon(ctx, exp.beacon, cam, time);
   drawRover(ctx, exp, cam, time);
   drawDust(ctx, exp, time);
+  drawForegroundLedge(ctx, exp);
   drawHazardVeil(ctx, exp, time);
 }
 
@@ -30,20 +31,20 @@ function drawSky(ctx, exp, time) {
   sky.addColorStop(0, PAL.space);
   sky.addColorStop(0.42, PAL.nebulaViolet);
   sky.addColorStop(0.78, '#7a4520');
-  sky.addColorStop(1, PAL.amber);
+  sky.addColorStop(1, '#ffc56b');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, STAGE.W, HORIZON + 4);
 
-  const sunX = 940;
+  const sunX = 690;
   const sunY = 372;
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 190);
-  glow.addColorStop(0, 'rgba(255,179,71,0.8)');
+  const glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 250);
+  glow.addColorStop(0, 'rgba(255,196,120,0.95)');
   glow.addColorStop(0.22, 'rgba(255,179,71,0.28)');
   glow.addColorStop(1, 'rgba(255,179,71,0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(sunX - 190, sunY - 190, 380, 380);
+  ctx.fillRect(sunX - 250, sunY - 250, 500, 500);
   ctx.fillStyle = '#ffe9c9';
   ctx.beginPath();
   ctx.arc(sunX, sunY, 27, 0, Math.PI * 2);
@@ -80,6 +81,21 @@ function drawRidges(ctx, exp, cam) {
     ctx.lineTo(STAGE.W, HORIZON + 8);
     ctx.closePath();
     ctx.fill();
+
+    // the low sun catches the crest of each ridge
+    ctx.strokeStyle = layer.par < 0.3 ? '#ffb36b' : (layer.par < 0.6 ? '#c98a5a' : '#8a5a3c');
+    ctx.globalAlpha = layer.par < 0.3 ? 0.5 : 0.32;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let sx = 0; sx <= STAGE.W; sx += 12) {
+      const wx = sx + cam * layer.par;
+      const y = layer.base
+        - Math.abs(Math.sin(wx * 0.0055 + layer.par * 9)) * layer.amp
+        - Math.sin(wx * 0.016 + layer.par * 31) * layer.amp * 0.28;
+      if (sx === 0) ctx.moveTo(sx, y); else ctx.lineTo(sx, y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -164,13 +180,30 @@ function drawDust(ctx, exp, time) {
   ctx.globalAlpha = 1;
 }
 
+// A near ledge of dark ground along the bottom, so the frame has a foreground.
+function drawForegroundLedge(ctx, exp) {
+  ctx.fillStyle = shade(exp.site.colour, 0.10);
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(0, 636);
+  ctx.lineTo(250, 604);
+  ctx.lineTo(520, 686);
+  ctx.lineTo(820, 650);
+  ctx.lineTo(STAGE.W, 700);
+  ctx.lineTo(STAGE.W, STAGE.H);
+  ctx.lineTo(0, STAGE.H);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
 // The hazard veil: heavy once the front closes in.
 function drawHazardVeil(ctx, exp, time) {
   if (exp.hazardLabel === 'CLEAR') return;
   const closing = exp.hazardT <= 0;
   const col = exp.hazardLabel === 'STORM' ? PAL.alert : PAL.nebulaViolet;
   ctx.save();
-  ctx.globalAlpha = closing ? 0.18 : 0.07;
+  ctx.globalAlpha = closing ? 0.18 : 0.12;
   const veil = ctx.createLinearGradient(0, 0, STAGE.W, 0);
   veil.addColorStop(0, withAlpha(col, 0));
   veil.addColorStop(1, col);

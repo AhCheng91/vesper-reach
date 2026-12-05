@@ -23,6 +23,26 @@ export function drawGateStructure(ctx, x, y, time) {
   ctx.fillStyle = halo;
   ctx.fillRect(-R * 1.4, -R * 1.4, R * 2.8, R * 2.8);
 
+  // the core of the gate, awake and pulsing
+  const core = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.8);
+  core.addColorStop(0, 'rgba(232, 242, 255, 0.55)');
+  core.addColorStop(0.35, 'rgba(88, 255, 208, 0.22)');
+  core.addColorStop(0.8, 'rgba(88, 255, 208, 0)');
+  ctx.globalAlpha = 0.55 + 0.25 * Math.sin(time * 1.2);
+  ctx.fillStyle = core;
+  ctx.fillRect(-R * 0.8, -R * 0.8, R * 1.6, R * 1.6);
+
+  // slow ripples running out from the core
+  ctx.strokeStyle = PAL.crystal;
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 3; i += 1) {
+    const rr = 52 + ((time * 26 + i * 62) % 186);
+    ctx.globalAlpha = 0.30 * (1 - rr / 240);
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   // the amber outer face
   ctx.strokeStyle = PAL.amber;
   ctx.lineWidth = 14;
@@ -70,31 +90,48 @@ export function drawGateStructure(ctx, x, y, time) {
     ctx.lineTo(Math.cos(a) * (R - 48), Math.sin(a) * (R - 48));
     ctx.stroke();
   }
+  // a breathing glow along the inner face, so the ring reads as lit from within
+  const breath = 0.10 + 0.06 * Math.sin(time * 1.4);
+  ctx.strokeStyle = PAL.rim;
+  ctx.lineWidth = 22;
+  ctx.globalAlpha = breath;
+  ctx.beginPath();
+  ctx.arc(0, 0, R - 40, gapCentre + gapHalf, gapCentre - gapHalf + Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.globalAlpha = 0.5 + 0.2 * Math.sin(time * 1.4);
+  ctx.beginPath();
+  ctx.arc(0, 0, R - 40, gapCentre + gapHalf, gapCentre - gapHalf + Math.PI * 2);
+  ctx.stroke();
   ctx.restore();
 }
 
-// The four shard beams converging on the heart of the ring.
-export function drawShardBeams(ctx, sx, sy, x, y) {
+// The four seated shards, circling the heart of the ring.
+export function drawShardBeams(ctx, sx, sy, x, y, time) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 4; i += 1) {
-    const off = (i - 1.5) * 9;
-    const dx = x - sx;
-    const dy = y - sy;
-    const len = Math.hypot(dx, dy) || 1;
-    const px = -dy / len * off;
-    const py = dx / len * off;
-    const g = ctx.createLinearGradient(sx + px, sy + py, x, y);
-    g.addColorStop(0, withAlpha(PAL.crystal, 0.95));
-    g.addColorStop(0.6, withAlpha(PAL.crystal, 0.5));
-    g.addColorStop(1, withAlpha(PAL.crystal, 0.9));
-    ctx.strokeStyle = g;
-    ctx.lineWidth = 3;
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(sx + px, sy + py);
-    ctx.lineTo(x, y);
-    ctx.stroke();
+    const a = time * 0.22 + i * Math.PI / 2;
+    const rr = 96 + Math.sin(time * 0.9 + i) * 5;
+    const px = x + Math.cos(a) * rr;
+    const py = y + Math.sin(a) * rr;
+    // the soft glow each shard throws
+    const glow = ctx.createRadialGradient(px, py, 0, px, py, 30);
+    glow.addColorStop(0, 'rgba(88, 255, 208, 0.45)');
+    glow.addColorStop(1, 'rgba(88, 255, 208, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(px - 30, py - 30, 60, 60);
+    // the shard itself
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = PAL.crystal;
+    ctx.fillRect(-6.5, -6.5, 13, 13);
+    ctx.strokeStyle = '#e8f2ff';
+    ctx.globalAlpha = 0.95;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-6.5, -6.5, 13, 13);
+    ctx.restore();
   }
   // the shard seated at the heart of the ring
   ctx.save();

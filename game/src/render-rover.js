@@ -106,6 +106,35 @@ export function drawBeacon(ctx, beacon, cam, time) {
   ctx.globalAlpha = 1;
 }
 
+// The track the rover left on the ground: pairs of short dashes fading out
+// behind it, each lying flat on the local slope.
+function drawTreads(ctx, exp, cam) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(5, 7, 15, 0.38)';
+  const dir = exp.rover.dir >= 0 ? 1 : -1;
+  for (let i = 0; i < 16; i += 1) {
+    const back = 40 + i * 17;
+    const wx = exp.rover.x - back * dir;
+    if (wx < 0 || wx > 3600) continue;
+    const wy = groundY(exp.anchors, wx);
+    const local = Math.atan2(
+      groundY(exp.anchors, wx + 12) - groundY(exp.anchors, wx - 12), 24,
+    );
+    ctx.globalAlpha = 0.5 - (i / 15) * 0.4;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(wx - cam + side * 26, wy + 2);
+      ctx.rotate(local);
+      ctx.beginPath();
+      ctx.roundRect(-6, -2, 12, 4, 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
 // The rover: two headlight cones, a hull, six wheels and a spinning dish.
 // It is the foreground subject, so it is drawn large.
 export function drawRover(ctx, exp, cam, time) {
@@ -116,6 +145,9 @@ export function drawRover(ctx, exp, cam, time) {
   );
   // the rover keeps its wheels on the ground: it leans, but never tips over
   const slope = Math.max(-0.34, Math.min(0.34, raw));
+
+  // the treads it left behind on the ground
+  drawTreads(ctx, exp, cam);
 
   ctx.save();
   // the wheels rest on the ground, so the body sits one wheel radius above it
@@ -128,7 +160,7 @@ export function drawRover(ctx, exp, cam, time) {
   ctx.globalCompositeOperation = 'lighter';
   for (const h of [-12, 12]) {
     const cone = ctx.createLinearGradient(0, 0, dir * 260, 0);
-    cone.addColorStop(0, 'rgba(232,242,255,0.4)');
+    cone.addColorStop(0, 'rgba(232,242,255,0.55)');
     cone.addColorStop(1, 'rgba(232,242,255,0)');
     ctx.fillStyle = cone;
     ctx.beginPath();

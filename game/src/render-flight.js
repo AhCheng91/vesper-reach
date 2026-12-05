@@ -52,11 +52,17 @@ export function drawRoute(ctx, state, cam, time) {
   ctx.closePath();
   ctx.fill();
 
-  // the target reticle: four brackets that turn slowly
+  // the target reticle: a faint ring the four brackets turn on
   const rr = target.r + 26;
   const spin = time * 0.5;
   ctx.strokeStyle = PAL.rim;
-  ctx.lineWidth = 2.5;
+  ctx.globalAlpha = 0.28;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5, 11]);
+  ctx.beginPath();
+  ctx.arc(tx, ty, rr, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
   ctx.globalAlpha = 0.92;
   for (let i = 0; i < 4; i += 1) {
     const a = spin + i * Math.PI / 2;
@@ -81,6 +87,14 @@ export function drawScanRings(ctx, state, cam) {
     const x = scan.x - cam.x;
     const y = scan.y - cam.y;
     const fade = 1 - 0.45 * (scan.r / TUNE.scanRadius);
+    // the area the wavefront has swept keeps a faint wash of light
+    const wash = ctx.createRadialGradient(x, y, 0, x, y, scan.r);
+    wash.addColorStop(0, 'rgba(95, 240, 255, 0.05)');
+    wash.addColorStop(1, 'rgba(95, 240, 255, 0)');
+    ctx.fillStyle = wash;
+    ctx.beginPath();
+    ctx.arc(x, y, scan.r, 0, Math.PI * 2);
+    ctx.fill();
     // the wavefront trails three rings behind its bright leading edge
     for (let i = 0; i < 3; i += 1) {
       const rr = scan.r - i * 58;
@@ -92,9 +106,20 @@ export function drawScanRings(ctx, state, cam) {
       ctx.arc(x, y, rr, 0, Math.PI * 2);
       ctx.stroke();
     }
-    // the bright leading edge
+    // the leading edge, glowing: a wide soft pass under the thin bright line
+    ctx.strokeStyle = PAL.rim;
+    ctx.globalAlpha = fade * 0.10;
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(x, y, scan.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = fade * 0.22;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(x, y, scan.r, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.strokeStyle = '#e8f2ff';
-    ctx.globalAlpha = fade * 0.85;
+    ctx.globalAlpha = fade * 0.9;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(x, y, scan.r, 0, Math.PI * 2);

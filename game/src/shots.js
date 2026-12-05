@@ -41,7 +41,7 @@ export function applyShot(name, ctx, tOverride) {
   return true;
 }
 
-// 1 — cover: near Kepler-9b, route to Vesta Relay, a scan mid-expansion,
+// 1 — cover: near Kepler-9b, route to the giant, a scan mid-expansion,
 // the ship under thrust in the lower left. The poster.
 function cover(ctx, t) {
   const s = ctx.state;
@@ -50,22 +50,21 @@ function cover(ctx, t) {
   s.time = t ?? 42;
 
   const kepler = siteById('kepler');
-  const vesta = siteById('vesta');
 
   // The Vesper flies in the open, low and to the left of the giant.
-  ship.x = kepler.x - 480;
+  ship.x = kepler.x - 340;
   ship.y = kepler.y + 300;
   ship.vx = 0;
   ship.vy = 0;
-  ship.heading = Math.atan2(vesta.y - ship.y, vesta.x - ship.x);
+  ship.heading = Math.atan2(kepler.y - ship.y, kepler.x - ship.x);
   ship.fuel = 64;
   ship.hull = 88;
   ship.hold = 34;
   ship.credits = 1250;
   ship.shards = 2;
-  ship.drawScale = 1.35;
+  ship.drawScale = 2.05;
 
-  plotCourse(ship, vesta);
+  plotCourse(ship, kepler);
 
   // The giant fills the right third; the ship sits in the lower left.
   s.camOverride = { x: kepler.x - 690, y: kepler.y - 170 };
@@ -86,6 +85,7 @@ function cover(ctx, t) {
 
   // then the ship flies on under thrust, so the plume and trail are real
   run(ctx, 40, { thrust: 1 });
+  ship.thrusting = 1; // the plume stays lit in the held frame
 
   // The log is written afterwards, so its stamps read against the flight.
   logAt(ctx, s.time - 37, 'SIGNAL', 'Vesper adrift in the Tessaly Deep. Four shards answer the Gate.');
@@ -111,14 +111,16 @@ function scan(ctx, t) {
   ship.vx = 20;
   ship.vy = 46;
   ship.heading = 1.02;
+  plotCourse(ship, vesta);
   ship.fuel = 71;
   ship.hull = 92;
   ship.hold = 12;
   ship.credits = 340;
   ship.shards = 0;
+  ship.drawScale = 1.6;
 
   // the frame holds the ship, Solace Deep and Vesta Relay together
-  s.camOverride = { x: (vesta.x + solace.x) / 2 - 640, y: (vesta.y + solace.y) / 2 - 330 };
+  s.camOverride = { x: (vesta.x + solace.x) / 2 - 790, y: (vesta.y + solace.y) / 2 - 330 };
 
   // fire the real scan and step it until the wavefront has passed both sites
   startScan(s);
@@ -134,7 +136,7 @@ function scan(ctx, t) {
   // the two sites the wavefront just caught, still flaring
   s.flares.vesta = 0.34;
   s.flares.solace = 0.34;
-  s.latestFind = { item: 'HE-3 seep', value: 'SOLACE DEEP' };
+  s.latestFind = { item: 'HE-3 seep', value: '+40 FUEL' };
 
   ctx.showToast('SCAN COMPLETE · 3 SITES FOUND');
 }
@@ -164,8 +166,8 @@ function surface(ctx, t) {
   const exp = s.expedition;
   exp.crystals.length = 0;
   exp.crystals.push(
-    { x: 560, y: 0, size: 30, taken: false, bob: 1.2 },
-    { x: 760, y: 0, size: 26, taken: false, bob: 3.9 },
+    { x: 560, y: 0, size: 42, taken: false, bob: 1.2 },
+    { x: 760, y: 0, size: 36, taken: false, bob: 3.9 },
   );
   for (const crystal of exp.crystals) crystal.y = groundY(exp.anchors, crystal.x);
   exp.beacon = { x: 880, y: 0, taken: false };
@@ -183,7 +185,7 @@ function surface(ctx, t) {
   logAt(ctx, s.time - 130, 'TRADE', 'Orison: sold 26 ore for 468 credits.');
   logAt(ctx, s.time - 44, 'LANDING', 'Kepler-9b: rover down. A ringed ochre giant whose shepherd moons grind whole mountains to dust.');
   logAt(ctx, s.time - 9, 'LANDING', 'Kepler-9b: recovered shard 3 of 4.');
-  s.latestFind = { item: 'Relic shard 3', value: 'KEPLER-9B' };
+  s.latestFind = { item: 'Relic shard 3', value: '+1 SHARD' };
   s.revealed.add('kepler');
   s.clockSub = 'STORM 00:40';
 }
@@ -201,10 +203,11 @@ function gate(ctx, t) {
   ship.hold = 0;
   ship.credits = 2880;
   ship.shards = 4;
+  ship.drawScale = 1.6;
 
   // the Vesper is small against the ring, drifting in
-  ship.x = theGate.x - 250;
-  ship.y = theGate.y - 120;
+  ship.x = theGate.x - 340;
+  ship.y = theGate.y + 150;
   ship.vx = 26;
   ship.vy = 14;
   ship.heading = Math.atan2(theGate.y - ship.y, theGate.x - ship.x);
@@ -217,6 +220,7 @@ function gate(ctx, t) {
   s.camOverride = { x: theGate.x - 640, y: theGate.y - 320 };
 
   run(ctx, 30, { thrust: 0.6 });
+  ship.thrusting = 0.5; // the plume stays lit while the Vesper drifts in
 
   // the log is written afterwards, so its stamps read against the approach
   logAt(ctx, s.time - 152, 'LANDING', 'Marrow: recovered shard 4 of 4.');
